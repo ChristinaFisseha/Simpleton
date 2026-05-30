@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="simpletin">
+<title>simpletin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --pink:#FF6EB4;--pink-light:#FFD6EC;--pink-pale:#FFF0F8;
+  --blue:#29ABE2;--blue-light:#B8E8F8;--blue-pale:#E8F7FD;
+  --purple:#B47FD4;--purple-light:#EDE9FE;
+  --gold:#FFD700;--mint:#6EE7B7;--mint-light:#D1FAE5;
+  --bg:#F0F9FF;--surface:#FFFFFF;--border:#B8D8F0;
+  --ink:#3D1A4A;--mid:#9070A0;--soft:#C4A8D8;
+  --shadow:rgba(255,110,180,0.15);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);font-family:'Quicksand',sans-serif;color:var(--ink);min-height:100vh;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+.mario{font-family:'Press Start 2P',monospace}
+.app{max-width:390px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* HEADER */
+.glitter-header{background:linear-gradient(135deg,#B8E8F8 0%,#E8F0FF 40%,#FFD6EC 100%);padding:14px 14px 10px;border-bottom:1.5px solid var(--border);position:relative;overflow:hidden}
+canvas#glitter{position:absolute;inset:0;pointer-events:none}
+.marquee-wrap{overflow:hidden;white-space:nowrap;padding:4px 0;background:var(--pink);margin-bottom:10px}
+.marquee-inner{display:inline-block;animation:marquee 22s linear infinite}
+.marquee-inner span{font-family:'Press Start 2P',monospace;font-size:7px;color:#fff;letter-spacing:1px;padding-right:30px}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.header-row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.wordmark{font-family:'Press Start 2P',monospace;font-size:16px;color:var(--ink);line-height:1.3}
+.wordmark em{color:var(--pink);font-style:normal}
+.header-sub{font-size:9px;color:var(--mid);margin-top:4px;font-weight:600;font-family:'Quicksand',sans-serif}
+.blitz-pill{font-family:'Press Start 2P',monospace;font-size:7px;padding:5px 8px;border-radius:4px;font-weight:400;animation:bounce 2s infinite;white-space:nowrap}
+.blitz-pill.blitz{background:var(--pink);color:#fff}
+.blitz-pill.maintenance{background:var(--mint);color:#065F46}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
+/* MODE BANNER */
+.mode-banner{padding:8px 14px;text-align:center;font-family:'Press Start 2P',monospace;font-size:7px;font-weight:400}
+.mode-banner.blitz{background:var(--pink-pale);color:var(--pink);border-bottom:1px solid var(--border)}
+.mode-banner.maintenance{background:var(--mint-light);color:#065F46;border-bottom:1px solid #86EFAC}
+
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-bottom:1.5px solid var(--border)}
+.stat{text-align:center;padding:9px 2px;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-val{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--pink);line-height:1.4}
+.stat-lbl{font-size:8px;color:var(--mid);margin-top:2px;font-weight:600}
+
+/* NAV */
+.bottom-nav{background:var(--surface);border-top:1.5px solid var(--border);display:flex;padding:8px 0;padding-bottom:calc(8px + var(--safe-bottom))}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;border:none;background:none}
+.nav-item i{font-size:19px;color:var(--soft)}
+.nav-item span{font-family:'Press Start 2P',monospace;font-size:6px;color:var(--soft)}
+.nav-item.active i,.nav-item.active span{color:var(--pink)}
+
+/* PAGES */
+.page{display:none;padding:12px 12px 120px}
+.page.active{display:block}
+
+
+
+/* DATE DISPLAY */
+.date-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.date-main{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--ink);line-height:1.6}
+.date-sub{font-size:10px;color:var(--mid);font-weight:600;margin-top:2px}
+.checkin-alert{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--pink);background:var(--pink-pale);border:1px solid var(--border);border-radius:8px;padding:5px 8px;cursor:pointer;text-align:center;animation:bounce 2s infinite}
+
+/* DAY PILLS */
+.day-pills{display:flex;gap:5px;margin-bottom:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.day-pills::-webkit-scrollbar{display:none}
+.day-pill{padding:6px 10px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);font-family:'Press Start 2P',monospace;font-size:7px;color:var(--mid);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.day-pill.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+.day-pill.rest.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.day-pill.today-dot{position:relative}
+.day-pill.today-dot::after{content:'';position:absolute;top:3px;right:3px;width:5px;height:5px;background:var(--gold);border-radius:50%}
+
+/* SEC LABEL */
+.sec-lbl{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--pink);letter-spacing:0.5px;margin:14px 0 8px;display:flex;align-items:center;gap:6px}
+.sec-lbl::after{content:'';flex:1;height:1.5px;background:linear-gradient(90deg,var(--border),transparent)}
+
+/* TIMELINE */
+.t-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.t-left{display:flex;flex-direction:column;align-items:center;width:48px;flex-shrink:0}
+.t-time{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--ink);margin-top:10px;text-align:center;line-height:1.2}
+.t-ampm{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--mid);margin-top:2px;text-align:center}
+.t-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,0.08)}
+.t-line{width:2px;flex:1;background:var(--border);margin:3px 0;min-height:12px;border-radius:1px}
+.t-content{flex:1;padding:9px 11px;background:var(--surface);border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:border-color 0.15s;position:relative}
+.t-content:active{border-color:var(--pink);background:var(--pink-pale)}
+.t-content.done-block{opacity:0.55}
+.t-content.done-block::after{content:'✓';position:absolute;top:8px;right:10px;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--mint)}
+.t-label{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--ink);line-height:1.6;padding-right:16px}
+.t-type-tag{font-size:9px;color:var(--mid);font-weight:600;margin-top:3px}
+
+/* MODAL — FULL SCREEN SHEET */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(61,26,74,0.55);z-index:100;align-items:flex-end;justify-content:center}
+.modal-wrap.open{display:flex}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;border-top:3px solid var(--pink);padding:18px 16px 40px;width:100%;max-width:390px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px}
+.modal-tag{display:inline-block;font-family:'Press Start 2P',monospace;font-size:7px;padding:4px 10px;border-radius:20px;margin-bottom:10px}
+.modal-title{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--ink);margin-bottom:4px;line-height:1.7}
+.modal-time-lbl{font-size:10px;color:var(--mid);margin-bottom:14px;font-weight:600}
+.modal-checklist{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.modal-check-item{display:flex;align-items:flex-start;gap:10px;background:var(--pink-pale);border-radius:10px;padding:9px 11px;border:1px solid var(--border)}
+.modal-check-num{width:20px;height:20px;border-radius:50%;background:var(--pink);color:#fff;font-family:'Press Start 2P',monospace;font-size:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.modal-check-text{font-size:12px;color:var(--ink);line-height:1.55;font-weight:600}
+.modal-note{background:var(--blue-pale);border-radius:10px;padding:10px 11px;font-size:11px;color:var(--mid);line-height:1.6;border-left:3px solid var(--blue);font-weight:600;margin-bottom:10px}
+.modal-mark-btn{width:100%;padding:12px;border-radius:20px;border:none;background:linear-gradient(135deg,var(--pink),var(--purple));font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;cursor:pointer;margin-bottom:8px}
+.modal-mark-btn.undo{background:var(--surface);border:1.5px solid var(--border);color:var(--mid)}
+.modal-close-btn{width:100%;padding:10px;border-radius:20px;border:1.5px solid var(--border);background:transparent;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--mid);cursor:pointer}
+
+/* WEIGHT MODAL */
+.weight-modal{background:var(--surface);border-radius:20px 20px 0 0;border-top:3px solid var(--gold);padding:20px 16px 40px;width:100%;max-width:390px}
+.weight-title{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--ink);margin-bottom:6px;line-height:1.7}
+.weight-sub{font-size:11px;color:var(--mid);margin-bottom:16px;font-weight:600}
+.weight-input-wrap{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+.weight-input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:12px;font-family:'Press Start 2P',monospace;font-size:14px;color:var(--ink);background:var(--bg);text-align:center;-webkit-appearance:none}
+.weight-unit{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--mid)}
+.weight-save-btn{width:100%;padding:13px;border-radius:20px;border:none;background:linear-gradient(135deg,var(--gold),#FFA500);font-family:'Press Start 2P',monospace;font-size:8px;color:#3D1A4A;cursor:pointer;margin-bottom:8px}
+.weight-history{margin-top:14px}
+.weight-entry{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--pink-pale);font-size:12px}
+.weight-entry:last-child{border-bottom:none}
+.weight-entry-date{color:var(--mid);font-weight:600}
+.weight-entry-val{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--ink)}
+.weight-entry-diff{font-size:10px;font-weight:700}
+.weight-entry-diff.down{color:var(--mint)}
+.weight-entry-diff.up{color:var(--pink)}
+.weight-close-btn{width:100%;padding:10px;border-radius:20px;border:1.5px solid var(--border);background:transparent;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--mid);cursor:pointer;margin-top:8px}
+
+/* CARDS */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:9px}
+.card-title{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--ink);margin-bottom:8px;line-height:1.6}
+.card-body{font-size:12px;color:var(--mid);line-height:1.7;font-weight:600}
+.card-body strong{color:var(--ink)}
+.macro-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--border)}
+.macro{text-align:center}
+.macro-n{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--pink)}
+.macro-l{font-size:9px;color:var(--soft);font-weight:600}
+
+/* WORKOUT */
+.ex-row{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1.5px solid var(--pink-pale)}
+.ex-row:last-child{border-bottom:none}
+.ex-name{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink);line-height:1.7}
+.ex-focus{font-size:10px;color:var(--pink);margin-top:2px;font-weight:700}
+.ex-detail{font-size:11px;color:var(--mid);margin-top:3px;line-height:1.4;font-weight:600}
+.ex-sets{font-family:'Press Start 2P',monospace;font-size:7px;color:#fff;background:var(--pink);padding:4px 7px;border-radius:8px;white-space:nowrap;flex-shrink:0;margin-left:8px;margin-top:2px}
+.badge-sm{display:inline-block;font-family:'Press Start 2P',monospace;font-size:6px;padding:3px 7px;border-radius:8px;background:var(--pink-light);color:var(--pink);margin-bottom:4px}
+
+/* SKIN */
+.skin-step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1.5px solid var(--pink-pale)}
+.skin-step:last-child{border-bottom:none}
+.skin-num{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-size:8px;color:#fff;flex-shrink:0;margin-top:1px}
+.skin-name{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink);line-height:1.7}
+.skin-desc{font-size:11px;color:var(--mid);margin-top:3px;line-height:1.5;font-weight:600}
+.skin-tag{font-size:9px;padding:2px 8px;border-radius:10px;display:inline-block;margin-top:4px;font-weight:700}
+.tag-am{background:#FEF3C7;color:#92400E}
+.tag-pm{background:var(--purple-light);color:#5B21B6}
+
+/* RULES */
+.rule-row{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--pink-pale);font-size:12px;color:var(--mid);line-height:1.5;font-weight:600}
+.rule-row:last-child{border-bottom:none}
+.rule-dot{width:8px;height:8px;border-radius:50%;background:var(--pink);flex-shrink:0;margin-top:4px}
+.rule-dot.g{background:var(--mint)}
+
+/* CHECKLIST */
+.check-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--pink-pale)}
+.check-row:last-child{border-bottom:none}
+.check-label{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink);line-height:1.7}
+.check-sub{font-size:10px;color:var(--soft);margin-top:2px;font-weight:600}
+.check-btn{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;flex-shrink:0;transition:all 0.2s}
+.check-btn.done{background:linear-gradient(135deg,var(--pink),var(--purple));border-color:var(--pink);color:#fff}
+
+/* STREAKS */
+.streak-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.streak-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px}
+.streak-lbl{font-family:'Press Start 2P',monospace;font-size:6px;color:var(--mid);margin-bottom:6px;line-height:1.7}
+.streak-num{font-family:'Press Start 2P',monospace;font-size:22px;color:var(--ink)}
+.streak-unit{font-size:9px;color:var(--soft);font-weight:600}
+.streak-bar{height:4px;background:var(--pink-light);border-radius:2px;margin-top:8px;overflow:hidden}
+.streak-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));border-radius:2px;transition:width 0.5s}
+
+/* INSTALL */
+.install-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px}
+.install-title{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--ink);margin-bottom:12px;line-height:1.7}
+.install-step{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;font-size:12px;color:var(--mid);line-height:1.5;font-weight:600}
+.install-step:last-child{margin-bottom:0}
+.install-n{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--blue));color:#fff;font-family:'Press Start 2P',monospace;font-size:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+.unicorn-banner{background:linear-gradient(135deg,var(--pink-pale),var(--blue-pale),var(--purple-light));border:1.5px solid var(--border);border-radius:12px;padding:13px;margin-bottom:12px;text-align:center}
+.unicorn-text{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--ink);line-height:1.8}
+.unicorn-sub{font-size:11px;color:var(--mid);margin-top:6px;font-weight:600}
+.pill{display:inline-block;font-size:10px;padding:3px 9px;border-radius:10px;font-weight:600;margin:2px;background:var(--pink-light);color:var(--pink);border:1px solid var(--border)}
+.after-box{border:1.5px solid var(--mint);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--mint-light)}
+.after-title{font-family:'Press Start 2P',monospace;font-size:7px;color:#065F46;margin-bottom:8px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="glitter-header">
+    <canvas id="glitter" width="390" height="100"></canvas>
+    <div class="marquee-wrap">
+      <div class="marquee-inner">
+        <span>✦ SIMPLETIN ✦ LOCK IN ✦ WE GOT THIS TWIN ✦ BIRTHDAY ERA ✦ I AM GOING TO SUCCEED ✦ </span>
+        <span>✦ SIMPLETIN ✦ LOCK IN ✦ WE GOT THIS TWIN ✦ BIRTHDAY ERA ✦ I AM GOING TO SUCCEED ✦ </span>
+      </div>
+    </div>
+    <div class="header-row">
+      <div style="position:relative;z-index:1">
+        <div class="wordmark">simple<em>ton</em></div>
+        <div class="header-sub" id="appDate">loading...</div>
+      </div>
+      <div class="blitz-pill blitz" id="modePill">✦ BLITZ</div>
+    </div>
+  </div>
+
+  <div class="mode-banner blitz" id="modeBanner">BLITZ MODE — AUTO SWITCHES ON YOUR BIRTHDAY ✦</div>
+
+  <div class="stat-row" id="statRow">
+    <div class="stat"><div class="stat-val" id="s-kcal">1,300</div><div class="stat-lbl">kcal</div></div>
+    <div class="stat"><div class="stat-val">130g</div><div class="stat-lbl">protein</div></div>
+    <div class="stat"><div class="stat-val">100oz</div><div class="stat-lbl">water</div></div>
+    <div class="stat"><div class="stat-val" id="s-bed">10pm</div><div class="stat-lbl">bed</div></div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="page active" id="page-today">
+    <div class="date-card">
+      <div>
+        <div class="date-main" id="dateMain">loading...</div>
+        <div class="date-sub" id="dateSub">tap a day to view its schedule</div>
+      </div>
+      <div class="checkin-alert" id="checkinAlert" style="display:none" onclick="openWeightModal()">⚖ WEIGH IN!</div>
+    </div><div class="day-pills" id="dayPills"></div>
+    <div class="sec-lbl" id="dayLabel">monday</div>
+    <div id="timeline"></div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div class="page" id="page-nutrition">
+    <div class="card" style="background:linear-gradient(135deg,var(--blue-pale),var(--pink-pale));border-color:var(--blue)" id="modeNoteCard">
+      <div class="card-title" id="modeNoteTitle">✦ BLITZ: 1,300 KCAL · 1,320 actual</div>
+      <div class="card-body" id="modeNoteBody">no added sodium · no creamer · no alcohol · after your birthday → 1,550 kcal · tap TODAY tab to see meals in your daily schedule</div>
+    </div>
+    <div class="sec-lbl">meals — tap for details</div>
+    <div class="card" onclick="openMealModal('breakfast')">
+      <div class="card-title">✦ breakfast — 8:00 am</div>
+      <div class="card-body">2 eggs + 1 egg white · chia pudding + ½ cup Greek yogurt · berries · black coffee or oat milk · lemon water first</div>
+      <div class="macro-row"><div class="macro"><div class="macro-n">420</div><div class="macro-l">kcal</div></div><div class="macro"><div class="macro-n">38g</div><div class="macro-l">protein</div></div><div class="macro"><div class="macro-n">26g</div><div class="macro-l">carbs</div></div><div class="macro"><div class="macro-n">14g</div><div class="macro-l">fat</div></div></div>
+    </div>
+    <div class="card" onclick="openMealModal('lunch')">
+      <div class="card-title">✦ lunch — 12:30 pm</div>
+      <div class="card-body">Sam's Club salad kit (half dressing) + 6 oz chicken + hard boiled egg + lemon juice</div>
+      <div class="macro-row"><div class="macro"><div class="macro-n">400</div><div class="macro-l">kcal</div></div><div class="macro"><div class="macro-n">45g</div><div class="macro-l">protein</div></div><div class="macro"><div class="macro-n">18g</div><div class="macro-l">carbs</div></div><div class="macro"><div class="macro-n">13g</div><div class="macro-l">fat</div></div></div>
+    </div>
+    <div class="card" onclick="openMealModal('snack')">
+      <div class="card-title">✦ snack — 3:30 pm</div>
+      <div class="card-body">1 cup non-fat Greek yogurt + cucumber slices OR rice cake + almond butter + protein shake</div>
+      <div class="macro-row"><div class="macro"><div class="macro-n">130</div><div class="macro-l">kcal</div></div><div class="macro"><div class="macro-n">14g</div><div class="macro-l">protein</div></div><div class="macro"><div class="macro-n">10g</div><div class="macro-l">carbs</div></div><div class="macro"><div class="macro-n">1g</div><div class="macro-l">fat</div></div></div>
+    </div>
+    <div class="card" onclick="openMealModal('dinner')">
+      <div class="card-title">✦ dinner — 7:15 pm</div>
+      <div class="card-body">6 oz baked chicken or turkey + big plate roasted veggies + small sweet potato · ginger tea after</div>
+      <div class="macro-row"><div class="macro"><div class="macro-n">370</div><div class="macro-l">kcal</div></div><div class="macro"><div class="macro-n">42g</div><div class="macro-l">protein</div></div><div class="macro"><div class="macro-n">22g</div><div class="macro-l">carbs</div></div><div class="macro"><div class="macro-n">7g</div><div class="macro-l">fat</div></div></div>
+    </div>
+    <div class="card" onclick="openMealModal('water')">
+      <div class="card-title">✦ water — 100 oz daily</div>
+      <div class="card-body">tap for breakdown and checkpoints</div>
+    </div>
+    <div class="card" onclick="openMealModal('prep')">
+      <div class="card-title">✦ sunday meal prep</div>
+      <div class="card-body">90 minutes = 5 days of zero decisions · tap for full guide</div>
+    </div>
+  </div>
+
+  <!-- WORKOUTS -->
+  <div class="page" id="page-workouts">
+    <div class="unicorn-banner">
+      <div style="font-size:28px;margin-bottom:6px">🦄</div>
+      <div class="unicorn-text">workout reference</div>
+      <div class="unicorn-sub">tap TODAY tab → pick your day to see exactly what to do. this page is your full exercise library.</div>
+    </div>
+    <div class="sec-lbl">upper body — mon</div>
+    <div class="card">
+      <div class="ex-row"><div><div class="badge-sm">superset A</div><div class="ex-name">Lat pulldown + bicep curl</div><div class="ex-detail">No rest between A+B. 60 sec after both. 3 rounds.</div></div><div class="ex-sets">3×12</div></div>
+      <div class="ex-row"><div><div class="badge-sm">superset B</div><div class="ex-name">Chest press + tricep pushdown</div><div class="ex-detail">Keep it moving. 3 rounds.</div></div><div class="ex-sets">3×12</div></div>
+      <div class="ex-row"><div><div class="badge-sm">superset C</div><div class="ex-name">Shoulder press + cable row</div></div><div class="ex-sets">3×10</div></div>
+      <div class="ex-row"><div><div class="ex-name">Finisher: incline walk</div><div class="ex-detail">3.5 mph · 5% incline · don't hold rails</div></div><div class="ex-sets">10 min</div></div>
+    </div>
+    <div class="sec-lbl">legs + glutes — tue & thu</div>
+    <div class="card">
+      <div class="ex-row"><div><div class="badge-sm">warm up</div><div class="ex-name">Banded glute walks + hip circles</div><div class="ex-detail">Band above knees. 10 steps each way × 2. 10 hip circles each leg.</div></div><div class="ex-sets">2 rds</div></div>
+      <div class="ex-row"><div><div class="badge-sm">1 — heaviest</div><div class="ex-name">Hip thrust</div><div class="ex-focus">best glute builder. full stop.</div><div class="ex-detail">Bench, dumbbell on hips. Squeeze 1 full second at top. Slow down.</div></div><div class="ex-sets">4×12</div></div>
+      <div class="ex-row"><div><div class="badge-sm">2</div><div class="ex-name">Romanian deadlift</div><div class="ex-focus">hamstrings + under-butt</div><div class="ex-detail">Hinge at hips, weights down legs, feel stretch, drive hips forward. Back flat.</div></div><div class="ex-sets">3×12</div></div>
+      <div class="ex-row"><div><div class="badge-sm">3</div><div class="ex-name">Sumo squat</div><div class="ex-focus">inner thighs + glutes</div><div class="ex-detail">Wide stance, toes 45°, one heavy dumbbell. Squat deep.</div></div><div class="ex-sets">3×15</div></div>
+      <div class="ex-row"><div><div class="badge-sm">4</div><div class="ex-name">Walking lunges</div><div class="ex-focus">long stride = more glute</div><div class="ex-detail">Big steps. Hold dumbbells.</div></div><div class="ex-sets">3×12/leg</div></div>
+      <div class="ex-row"><div><div class="badge-sm">5</div><div class="ex-name">Cable kickback</div><div class="ex-focus">direct glute isolation</div><div class="ex-detail">Ankle strap at lowest cable. Squeeze at top. Slow return.</div></div><div class="ex-sets">3×15/leg</div></div>
+      <div class="ex-row"><div><div class="badge-sm">6</div><div class="ex-name">Hip abductor machine</div><div class="ex-focus">outer glute shape</div><div class="ex-detail">Slow on the return. That's where the muscle grows.</div></div><div class="ex-sets">3×20</div></div>
+      <div class="ex-row"><div><div class="ex-name">Finisher: incline walk</div><div class="ex-detail">Don't hold the rails.</div></div><div class="ex-sets">10 min</div></div>
+    </div>
+    <div class="sec-lbl">cardio + core — fri</div>
+    <div class="card">
+      <div class="ex-row"><div><div class="ex-name">Incline treadmill walk</div><div class="ex-detail">3.5 mph · 5-6% incline</div></div><div class="ex-sets">30 min</div></div>
+      <div class="ex-row"><div><div class="ex-name">Plank holds</div></div><div class="ex-sets">3×45s</div></div>
+      <div class="ex-row"><div><div class="ex-name">Glute bridge</div></div><div class="ex-sets">3×20</div></div>
+      <div class="ex-row"><div><div class="ex-name">Dead bug</div><div class="ex-detail">Slow, controlled.</div></div><div class="ex-sets">3×10/side</div></div>
+    </div>
+  </div>
+
+  <!-- SKIN -->
+  <div class="page" id="page-skin">
+    <div class="unicorn-banner">
+      <div style="font-size:28px;margin-bottom:6px">✨</div>
+      <div class="unicorn-text">"clear skin is a habit,<br>not a prayer."</div>
+      <div class="unicorn-sub">tap TODAY tab → pick your day to see your skincare steps. this page is your full product reference.</div>
+    </div>
+    <div class="sec-lbl">morning — 2 min</div>
+    <div class="card">
+      <div class="skin-step"><div class="skin-num">1</div><div><div class="skin-name">CeraVe Foaming Cleanser</div><div class="skin-desc">Lukewarm water, 30 sec, rinse well. Hot water makes oil worse.</div><span class="skin-tag tag-am">AM</span></div></div>
+      <div class="skin-step"><div class="skin-num">2</div><div><div class="skin-name">The Ordinary Niacinamide 10% + Zinc</div><div class="skin-desc">2-3 drops, pat in gently. Reduces oil, shrinks pores, fades dark spots. Your your condition fighter.</div><span class="skin-tag tag-am">AM</span></div></div>
+      <div class="skin-step"><div class="skin-num">3</div><div><div class="skin-name">CeraVe AM Moisturizer SPF 30</div><div class="skin-desc">SPF every morning even WFH. Window UV still causes dark spots.</div><span class="skin-tag tag-am">AM</span></div></div>
+    </div>
+    <div class="sec-lbl">evening — 5 min</div>
+    <div class="card">
+      <div class="skin-step"><div class="skin-num">1</div><div><div class="skin-name">Double cleanse on gym days</div><div class="skin-desc">Micellar water first (removes sweat + SPF), then CeraVe cleanser. Non-gym: one cleanse.</div><span class="skin-tag tag-pm">PM</span></div></div>
+      <div class="skin-step"><div class="skin-num">2</div><div><div class="skin-name">Salicylic acid 2% — Tue, Thu, Sat only</div><div class="skin-desc">The Ordinary or Paula's Choice BHA. Clears inside pores. 3x/week max.</div><span class="skin-tag tag-pm">PM 3x/wk</span></div></div>
+      <div class="skin-step"><div class="skin-num">3</div><div><div class="skin-name">Niacinamide — Mon, Wed, Fri, Sun</div><div class="skin-desc">Non-acid nights only. Balance is key.</div><span class="skin-tag tag-pm">PM 4x/wk</span></div></div>
+      <div class="skin-step"><div class="skin-num">4</div><div><div class="skin-name">CeraVe Moisturizing Cream (big tub)</div><div class="skin-desc">On damp skin after serum. This is the glow.</div><span class="skin-tag tag-pm">PM</span></div></div>
+    </div>
+    <div class="sec-lbl">golden rules</div>
+    <div class="card">
+      <div class="rule-row"><div class="rule-dot"></div><span>Wash face within 30 min of finishing gym — never sleep in sweat</span></div>
+      <div class="rule-row"><div class="rule-dot"></div><span>Change pillowcase every 3-4 days</span></div>
+      <div class="rule-row"><div class="rule-dot g"></div><span>100 oz water shows on your skin faster than any product</span></div>
+      <div class="rule-row"><div class="rule-dot"></div><span>Do not pop pimples — dark marks take months to fade</span></div>
+      <div class="rule-row"><div class="rule-dot g"></div><span>Give it 4-6 weeks. Consistency over everything.</span></div>
+    </div>
+    <div class="sec-lbl">shopping list — ~$50 · Target or Amazon</div>
+    <div class="card"><div class="card-body"><span class="pill">CeraVe Foaming Cleanser</span><span class="pill">Niacinamide 10% + Zinc</span><span class="pill">CeraVe AM SPF 30</span><span class="pill">CeraVe Moisturizing Cream</span><span class="pill">Salicylic Acid 2%</span></div></div>
+  </div>
+
+  <!-- STREAKS -->
+  <div class="page" id="page-streaks">
+    <div class="unicorn-banner">
+      <div style="font-size:28px;margin-bottom:6px">🌟</div>
+      <div class="unicorn-text">streaks + check-in</div>
+      <div class="unicorn-sub">daily checklist resets automatically each morning. streaks build forever.</div>
+    </div>
+
+    <div class="streak-grid">
+      <div class="streak-card"><div class="streak-lbl">✦ GYM STREAK</div><div><span class="streak-num" id="s-gym">0</span> <span class="streak-unit">days</span></div><div class="streak-bar"><div class="streak-fill" id="sb-gym" style="width:0%"></div></div></div>
+      <div class="streak-card"><div class="streak-lbl">✦ WATER GOAL</div><div><span class="streak-num" id="s-water">0</span> <span class="streak-unit">days</span></div><div class="streak-bar"><div class="streak-fill" id="sb-water" style="width:0%"></div></div></div>
+      <div class="streak-card"><div class="streak-lbl">✦ PROTEIN</div><div><span class="streak-num" id="s-protein">0</span> <span class="streak-unit">days</span></div><div class="streak-bar"><div class="streak-fill" id="sb-protein" style="width:0%"></div></div></div>
+      <div class="streak-card"><div class="streak-lbl">✦ SKIN ROUTINE</div><div><span class="streak-num" id="s-skin">0</span> <span class="streak-unit">days</span></div><div class="streak-bar"><div class="streak-fill" id="sb-skin" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="sec-lbl">today's checklist</div>
+    <div class="card" id="checklistCard"></div>
+
+    <div class="sec-lbl">⚖ weight log</div>
+    <div class="card" style="cursor:pointer" onclick="openWeightModal()">
+      <div class="card-title">tap to log your weight</div>
+      <div class="card-body" id="lastWeightDisplay">check-in reminder on the 1st of every month. your history saves automatically.</div>
+    </div>
+
+    
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showPage('today',this)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M12 14l.01 0"/><path d="M12 18l.01 0"/></svg>
+      <span>today</span>
+    </button>
+    <button class="nav-item" onclick="showPage('nutrition',this)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V7H2Z"/><path d="M6 7c0-1.5 1-3 2-3"/><path d="M10 7c0-1.5 1-3 2-3"/></svg>
+      <span>food</span>
+    </button>
+    <button class="nav-item" onclick="showPage('workouts',this)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16"/><path d="M18 4v16"/><path d="M6 8h12"/><path d="M6 16h12"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+      <span>lift</span>
+    </button>
+    <button class="nav-item" onclick="showPage('skin',this)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"/><path d="M12 6v6l4 2"/></svg>
+      <span>skin</span>
+    </button>
+    <button class="nav-item" onclick="showPage('streaks',this)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>streaks</span>
+    </button>
+  </div>
+</div>
+
+<!-- BLOCK MODAL -->
+<div class="modal-wrap" id="modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-tag" id="mTag"></div>
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-time-lbl" id="mTime"></div>
+    <div class="modal-checklist" id="mChecklist"></div>
+    <div class="modal-note" id="mNote" style="display:none"></div>
+    <button class="modal-mark-btn" id="mMarkBtn" onclick="markBlockDone()">✦ mark done</button>
+    <button class="modal-close-btn" onclick="closeModal()">close</button>
+  </div>
+</div>
+
+<!-- WEIGHT MODAL -->
+<div class="modal-wrap" id="weightModal">
+  <div class="weight-modal">
+    <div class="modal-handle"></div>
+    <div class="weight-title">⚖ weight check-in</div>
+    <div class="weight-sub">logs automatically on the 1st of every month. tap anytime to add an entry.</div>
+    <div class="weight-input-wrap">
+      <input class="weight-input" type="number" id="weightInput" placeholder="165" step="0.1">
+      <span class="weight-unit">lbs</span>
+    </div>
+    <button class="weight-save-btn" onclick="saveWeight()">✦ save entry</button>
+    <div class="weight-history" id="weightHistory"></div>
+    <button class="weight-close-btn" onclick="closeWeightModal()">close</button>
+  </div>
+</div>
+
+<script>
+const BIRTHDAY = new Date(2026, 5, 16); // birthday
+const DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+const DAY_NAMES = {mon:'monday',tue:'tuesday',wed:'wednesday — rest day ✦',thu:'thursday',fri:'friday',sat:'saturday',sun:'sunday'};
+const REST = ['wed'];
+
+const TYPE_STYLE = {
+  skin:{tagBg:'#FFD6EC',tagC:'#BE185D',dot:'#FF6EB4',label:'skincare'},
+  gym:{tagBg:'#D1FAE5',tagC:'#065F46',dot:'#34D399',label:'gym'},
+  meal:{tagBg:'#FEF3C7',tagC:'#92400E',dot:'#FBBF24',label:'meal'},
+  work:{tagBg:'#DBEAFE',tagC:'#1E40AF',dot:'#60A5FA',label:'work'},
+  class:{tagBg:'#EDE9FE',tagC:'#5B21B6',dot:'#A78BFA',label:'class'},
+  appointment:{tagBg:'#D1FAE5',tagC:'#065F46',dot:'#6EE7B7',label:'appointment'},
+  prep:{tagBg:'#FEF3C7',tagC:'#92400E',dot:'#FBBF24',label:'meal prep'},
+  hair:{tagBg:'#FFD6EC',tagC:'#BE185D',dot:'#FF6EB4',label:'hair'},
+  social:{tagBg:'#FFD6EC',tagC:'#BE185D',dot:'#FF6EB4',label:'social'},
+  rest:{tagBg:'#F1F5F9',tagC:'#475569',dot:'#CBD5E1',label:'rest'},
+  walk:{tagBg:'#D1FAE5',tagC:'#065F46',dot:'#34D399',label:'walk'},
+  sleep:{tagBg:'#EDE9FE',tagC:'#5B21B6',dot:'#A78BFA',label:'sleep'},
+  drive:{tagBg:'#F1F5F9',tagC:'#475569',dot:'#CBD5E1',label:'drive'},
+};
+
+
+const MEAL_DETAILS = {
+  breakfast:{
+    title:'breakfast — 8:00 am · 420 kcal · 38g protein',
+    bullets:[
+      'Drink 16 oz lemon water BEFORE eating anything',
+      '2 scrambled eggs + 1 egg white — scrambled or boiled',
+      'Chia pudding jar: 3 tbsp chia + 1 cup oat milk (made Sunday night) + berries + cinnamon',
+      'Mix 1/2 cup non-fat Greek yogurt into the chia pudding — this is what hits the protein target',
+      'Black coffee or small oat milk splash — no creamer during blitz',
+    ],
+    note:'The Greek yogurt mixed into the chia pudding is non-negotiable for hitting 38g protein at breakfast. Without it you are only getting about 28g and the whole day falls short.',
+  },
+  lunch:{
+    title:'lunch — 12:30 pm',
+    bullets:[
+      "Grab your Sam's Club salad kit from the fridge",
+      'Use HALF the dressing packet only — the other half has too much sodium',
+      'Add 5 oz of your pre-cooked Sunday chicken on top',
+      'Add 1 pre-boiled egg (already done from Sunday prep)',
+      'Squeeze fresh lemon juice on top instead of extra dressing',
+      'Plate takes 2 minutes — everything is prepped already',
+    ],
+    note:'~430 kcal · 45g protein. This keeps you full and focused all afternoon without a crash. The lemon juice replaces dressing AND reduces bloat.',
+  },
+  snack:{
+    title:'snack — 3:30 pm',
+    bullets:[
+      'Option A: Plain Greek yogurt (full fat) + sliced cucumber on the side',
+      'Option B: 1 rice cake + 1 tbsp almond butter (no honey during blitz)',
+      'Drink 20 oz of water alongside your snack',
+      'Set a phone alarm for 3:30 so you don\'t miss it',
+    ],
+    note:'3:30 PM is when cortisol dips and cravings spike for most people. Having something ready stops you reaching for random food. After birthday you can add a drizzle of honey back.',
+  },
+  dinner:{
+    title:'dinner — 7:15 pm',
+    bullets:[
+      'Grab your pre-cooked chicken from the fridge — reheat 5 min',
+      'Roast veggies fresh or reheat prepped ones (broccoli, zucchini, peppers work best)',
+      'During blitz: skip the sweet potato or rice',
+      'After birthday: add ½ cup brown rice or small sweet potato',
+      'Season with herbs, garlic, lemon — zero added sodium or soy sauce',
+      'Ginger tea immediately after dinner — non-negotiable',
+    ],
+    note:'Ginger tea after dinner reduces overnight bloating significantly. This is especially effective for your condition because it also lowers inflammation. Brew it while your food cooks.',
+  },
+  water:{
+    title:'water — 100 oz daily',
+    bullets:[
+      'Wake up: 16 oz lemon water immediately (before coffee)',
+      'Before lunch (12:00 PM): 20 oz',
+      '3:00 PM water alarm: 20 oz with your snack',
+      'Before dinner (6:45 PM): 16 oz',
+      'Evening (8:30 PM): 16 oz',
+      'Sips throughout the day add the remaining ~12 oz',
+    ],
+    note:'Hitting 100 oz daily during the blitz visibly reduces face puffiness within 5-7 days. Your skin also clears faster when hydrated from the inside. After birthday: 80 oz minimum is the goal.',
+  },
+  prep:{
+    title:'sunday meal prep guide',
+    bullets:[
+      'Bake 6-8 chicken breasts at 400°F for 25 min — season in 3 batches (lemon herb, garlic, plain)',
+      'Cook one pot of brown rice or roast sweet potatoes at same time',
+      'Hard boil 6-8 eggs (boil 12 min, ice bath immediately)',
+      'Make 5-6 jars of chia pudding (3 tbsp chia + 1 cup oat milk per jar, shake, fridge overnight)',
+      'Portion Greek yogurt into 5 small containers',
+      'Wash salad greens if not using Sam\'s kits',
+      'Store everything labeled in fridge',
+    ],
+    note:'This 90 minutes eliminates every food decision Monday through Friday. Lunch = grab and plate. Dinner = reheat 5 min. Breakfast = grab jar + add berries. The plan only works if the prep happens.',
+  },
+};
+
+const BLITZ_SCHEDULE = {
+  mon:[
+    {time:'6:00',ampm:'AM',type:'skin',label:'Wake up + lemon water + AM skincare',
+     bullets:['Drink 16 oz lemon water immediately','CeraVe Foaming Cleanser — 30 sec lukewarm water','Niacinamide serum — 2-3 drops, pat in','CeraVe AM Moisturizer SPF 30','Get dressed for gym, bag already packed'],
+     note:'Monday = niacinamide night (not acid). Gym bag should be packed from Sunday night.'},
+    {time:'6:15',ampm:'AM',type:'drive',label:'Drive to gym',
+     bullets:['20 min drive each way','Hype playlist on','Gym opens 5 AM weekdays'],note:null},
+    {time:'6:35',ampm:'AM',type:'gym',label:'Upper body — supersets',
+     bullets:['Superset A: Lat pulldown ×12 + Bicep curl ×12','Superset B: Chest press ×12 + Tricep pushdown ×12','Superset C: Shoulder press ×10 + Cable row ×10','3 rounds · 60 sec rest after each superset','Finisher: 10 min incline walk 3.5 mph 5% incline'],
+     note:'Start lighter than you think. Form over weight. Add 2.5 lbs every 1-2 weeks consistently.'},
+    {time:'7:20',ampm:'AM',type:'drive',label:'Drive home',bullets:['20 min back','You did the hardest part of the day'],note:null},
+    {time:'7:40',ampm:'AM',type:'rest',label:'Shower + get ready',bullets:['20 min shower','Get ready for WFH — no commute pressure'],note:null},
+    {time:'8:00',ampm:'AM',type:'meal',label:'Breakfast',
+     bullets:['16 oz lemon water already done','Chia pudding jar + berries + cinnamon','2 scrambled eggs + 1 egg white','Black coffee or oat milk'],
+     note:'Tap Food tab for full breakfast details and prep guide.'},
+    {time:'8:30',ampm:'AM',type:'work',label:'Work — WFH',
+     bullets:['8:30 AM – work hours','Set hourly water alarm — stand, walk, drink 8 oz, sit back down','Lunch at 12:30 PM','Snack at 3:30 PM'],note:null},
+    {time:'12:30',ampm:'PM',type:'meal',label:'Lunch',
+     bullets:["Sam's Club salad kit — half the dressing only",'5 oz prepped chicken on top','1 pre-boiled egg','Lemon juice instead of extra dressing'],
+     note:'~430 kcal · 45g protein. All prepped Sunday — 2 minutes to plate.'},
+    {time:'3:30',ampm:'PM',type:'meal',label:'Snack',
+     bullets:['Greek yogurt + cucumber slices','OR rice cake + 1 tbsp almond butter (no honey)','20 oz water alongside it'],
+     note:'3:30 PM cravings spike is real. Have this ready so you don\'t grab something random.'},
+    {time:'7:00',ampm:'PM',type:'class',label:'Evening class',
+     bullets:['7:00 – 9:45 PM online','Dinner before 7 PM or during a break','Keep water at your desk','Light snack if needed — yogurt not chips'],
+     note:'Monday is your hardest day. Getting through it every week consistently is the whole game.'},
+    {time:'9:45',ampm:'PM',type:'skin',label:'PM skincare + bed immediately',
+     bullets:['Micellar water — remove any makeup/sweat','CeraVe Foaming Cleanser','Niacinamide serum (Monday = niacinamide, NOT acid)','CeraVe Moisturizing Cream on damp skin','Straight to bed — no scrolling at all'],
+     note:'Screens off now. Blue light raises cortisol → raises insulin. Terrible for your condition and kills sleep quality.'},
+  ],
+  tue:[
+    {time:'6:00',ampm:'AM',type:'skin',label:'Wake up + lemon water + AM skincare',bullets:['16 oz lemon water','CeraVe Foaming Cleanser','Niacinamide serum','CeraVe AM Moisturizer SPF 30','Get dressed for gym'],note:null},
+    {time:'6:15',ampm:'AM',type:'drive',label:'Drive to gym',bullets:['20 min drive','Playlist on'],note:null},
+    {time:'6:35',ampm:'AM',type:'gym',label:'Leg day — glute focus',
+     bullets:['Warm up: Banded glute walks + hip circles (2 rounds each)','Hip thrust — 4×12 (squeeze 1 full second at top, always)','Romanian deadlift — 3×12 (feel the hamstring stretch)','Sumo squat — 3×15 (wide stance, toes out 45°)','Walking lunges — 3×12 each leg (big strides for more glute)','Cable kickback — 3×15 each leg (control the return)','Hip abductor machine — 3×20 (slow return = where muscle grows)','Finisher: 10 min incline walk, do not hold the rails'],
+     note:'If you only feel quads during lunges your stride is too short. Big steps = more glute activation.'},
+    {time:'7:20',ampm:'AM',type:'drive',label:'Drive home',bullets:['20 min'],note:null},
+    {time:'7:40',ampm:'AM',type:'rest',label:'Shower + get ready',bullets:['20 min'],note:null},
+    {time:'8:00',ampm:'AM',type:'meal',label:'Breakfast',bullets:['Chia pudding + berries + cinnamon','2 eggs + 1 egg white','Black coffee or oat milk'],note:null},
+    {time:'8:30',ampm:'AM',type:'work',label:'Work',bullets:['8:30 AM – work hours WFH','Hourly water walks'],note:null},
+    {time:'12:30',ampm:'PM',type:'meal',label:'Lunch',bullets:["Salad kit — half dressing",'5 oz chicken','Hard boiled egg','Lemon juice'],note:null},
+    {time:'3:30',ampm:'PM',type:'meal',label:'Snack',bullets:['Greek yogurt + cucumber','OR rice cake + almond butter','20 oz water'],note:null},
+    {time:'7:15',ampm:'PM',type:'meal',label:'Dinner',
+     bullets:['Reheat prepped chicken — 5 min','Big plate roasted veggies','Skip sweet potato during blitz','Ginger tea immediately after eating'],
+     note:'Ginger tea after dinner reduces bloating overnight. Brew while food reheats.'},
+    {time:'9:30',ampm:'PM',type:'skin',label:'PM skincare',
+     bullets:['Double cleanse — micellar water first then CeraVe cleanser','Salicylic acid 2% (Tuesday = acid night)','CeraVe Moisturizing Cream on damp skin'],
+     note:'3x/week max on the acid. More is not better — overdoing it dries skin out and backfires.'},
+    {time:'10:30',ampm:'PM',type:'sleep',label:'Lights out',bullets:['In bed by 10:30 PM','6 AM alarm set'],note:null},
+  ],
+  wed:[
+    {time:'7:00',ampm:'AM',type:'rest',label:'Rest day — sleep one extra hour',
+     bullets:['NO GYM — intentional and critical','Lemon water when you wake','Slow morning, zero rush'],
+     note:'Muscles repair on rest days not gym days. Wednesday rest = Thursday you come back noticeably stronger. Do not skip this.'},
+    {time:'8:00',ampm:'AM',type:'meal',label:'Breakfast',bullets:['Chia pudding + berries','2 eggs + 1 egg white','Coffee'],note:null},
+    {time:'8:30',ampm:'AM',type:'work',label:'Work',bullets:['8:30 AM – work hours WFH','Hourly water walks','Check prep levels — if chicken is low, cook batch tonight'],note:null},
+    {time:'12:30',ampm:'PM',type:'meal',label:'Lunch',bullets:['Salad kit + chicken + egg + lemon'],note:null},
+    {time:'3:30',ampm:'PM',type:'meal',label:'Snack',bullets:['Greek yogurt + cucumber or rice cake + almond butter'],note:null},
+    {time:'7:15',ampm:'PM',type:'meal',label:'Dinner',bullets:['Chicken + veggies','Ginger tea after'],note:null},
+    {time:'9:30',ampm:'PM',type:'skin',label:'PM skincare',
+     bullets:['CeraVe Foaming Cleanser (no double cleanse — rest day)','Niacinamide serum (Wednesday = niacinamide night)','CeraVe Moisturizing Cream on damp skin'],note:null},
+    {time:'10:30',ampm:'PM',type:'sleep',label:'Lights out',bullets:['In bed. You go into Thursday stronger.'],note:null},
+  ],
+  thu:[
+    {time:'6:00',ampm:'AM',type:'skin',label:'Wake up + lemon water + AM skincare',bullets:['16 oz lemon water','AM skincare routine','Get dressed for gym'],note:null},
+    {time:'6:15',ampm:'AM',type:'drive',label:'Drive to gym',bullets:['20 min'],note:null},
+    {time:'6:35',ampm:'AM',type:'gym',label:'Leg day — glute focus',
+     bullets:['Warm up: Banded glute walks (non-negotiable)','Hip thrust — 4×12 (try to add weight vs Tuesday)','Romanian deadlift — 3×12','Sumo squat — 3×15','Walking lunges — 3×12 each leg','Cable kickback — 3×15 each leg','Hip abductor — 3×20 (slow return)','Finisher: 10 min incline walk'],
+     note:'Progressive overload is the whole point. Even 2.5 lbs more than Tuesday counts and compounds over months.'},
+    {time:'7:20',ampm:'AM',type:'drive',label:'Drive home',bullets:['20 min'],note:null},
+    {time:'7:40',ampm:'AM',type:'rest',label:'Shower + get ready',bullets:['20 min'],note:null},
+    {time:'8:00',ampm:'AM',type:'meal',label:'Breakfast',bullets:['Chia pudding + berries + cinnamon','2 eggs + 1 egg white','Coffee'],note:null},
+    {time:'8:30',ampm:'AM',type:'work',label:'Work',bullets:['8:30 AM – work hours WFH'],note:null},
+    {time:'12:30',ampm:'PM',type:'meal',label:'Lunch',bullets:['Salad kit + chicken + egg + lemon'],note:null},
+    {time:'3:30',ampm:'PM',type:'meal',label:'Snack',bullets:['Greek yogurt + cucumber or rice cake + almond butter'],note:null},
+    {time:'7:15',ampm:'PM',type:'meal',label:'Dinner',bullets:['Chicken + veggies (skip sweet potato blitz)','Ginger tea after'],note:null},
+    {time:'9:30',ampm:'PM',type:'skin',label:'PM skincare',
+     bullets:['Double cleanse (gym day)','Salicylic acid 2% (Thursday = acid night)','CeraVe Moisturizing Cream'],note:null},
+    {time:'10:30',ampm:'PM',type:'sleep',label:'Lights out',bullets:['In bed by 10:30 PM'],note:null},
+  ],
+  fri:[
+    {time:'6:00',ampm:'AM',type:'skin',label:'Wake up + lemon water + AM skincare',bullets:['16 oz lemon water','AM skincare','Get dressed for gym'],note:null},
+    {time:'6:15',ampm:'AM',type:'drive',label:'Drive to gym',bullets:['20 min'],note:null},
+    {time:'6:35',ampm:'AM',type:'gym',label:'Cardio + core',
+     bullets:['Incline treadmill walk — 30 min, 3.5 mph, 5-6% incline','Plank holds — 3×45 sec','Glute bridge — 3×20','Dead bug — 3×10 each side (slow and controlled)'],
+     note:'Lightest day by design. 4 hard days are done. This keeps you moving without burning out going into the weekend.'},
+    {time:'7:15',ampm:'AM',type:'drive',label:'Drive home',bullets:['20 min'],note:null},
+    {time:'7:35',ampm:'AM',type:'rest',label:'Shower + get ready',bullets:['20 min'],note:null},
+    {time:'8:00',ampm:'AM',type:'meal',label:'Breakfast',bullets:['Chia pudding + berries','2 eggs + 1 egg white','Coffee'],note:null},
+    {time:'8:30',ampm:'AM',type:'work',label:'Work',bullets:['8:30 AM – work hours WFH'],note:null},
+    {time:'12:30',ampm:'PM',type:'meal',label:'Lunch',bullets:['Salad kit + chicken + egg + lemon'],note:null},
+    {time:'3:30',ampm:'PM',type:'meal',label:'Snack',bullets:['Greek yogurt or rice cake + almond butter'],note:null},
+    {time:'7:15',ampm:'PM',type:'meal',label:'Dinner',bullets:['Chicken + veggies + ginger tea'],note:null},
+    {time:'9:30',ampm:'PM',type:'skin',label:'PM skincare',
+     bullets:['Double cleanse','Salicylic acid 2% (Friday = 3rd and final acid night this week)','CeraVe Moisturizing Cream'],note:null},
+    {time:'11:00',ampm:'PM',type:'sleep',label:'Lights out',bullets:['Slightly later tonight — enjoy your free evening'],note:null},
+  ],
+  sat:[
+    {time:'7:00',ampm:'AM',type:'skin',label:'Wake up + lemon water + AM skincare',bullets:['Gym opens at 7 on weekends','Lemon water, AM skincare, head out'],note:null},
+    {time:'7:15',ampm:'AM',type:'walk',label:'Drive to gym + walk',
+     bullets:['20 min drive','25-30 min treadmill walk at comfortable pace','20 min drive back','Do NOT hold the treadmill rails'],
+     note:'Low intensity intentional — LISS cardio is perfect for your condition fat loss without cortisol spikes. This alone burns real calories.'},
+    {time:'8:15',ampm:'AM',type:'meal',label:'Breakfast',bullets:['Slow Saturday breakfast','Chia pudding + berries + cinnamon','2 eggs','Coffee — sit down and enjoy it, no rushing'],note:null},
+    {time:'9:00',ampm:'AM',type:'hair',label:'Hair — 2 hours',bullets:['Fully blocked — wash, deep condition, style','No interruptions — this time is protected','While deep conditioning: apply niacinamide or a face mask'],note:null},
+    {time:'11:00',ampm:'AM',type:'rest',label:'Errands + laundry',
+     bullets:["Sam's run if needed: salad kits, eggs, chicken, yogurt, chia seeds",'Start laundry','Clean what needs cleaning','Get it all done before 1 PM so afternoon is truly free'],note:null},
+    {time:'1:00',ampm:'PM',type:'meal',label:'Lunch',bullets:['Quick — salad kit + prepped chicken'],note:null},
+    {time:'2:00',ampm:'PM',type:'social',label:'Social time — yours completely',bullets:['Go out, see friends, live your life','You worked hard all week','This time is 100% yours'],note:null},
+    {time:'7:00',ampm:'PM',type:'meal',label:'Dinner out — FLEX MEAL',
+     bullets:['Lead with protein: grilled chicken, steak, fish, or shrimp','Skip sugary cocktails during blitz','Skip the bread basket (or one piece max)','Enjoy every single bite — zero guilt whatsoever'],
+     note:'13 days of work earns one full night of joy. This is the deal and it is a great deal. After birthday: one drink is totally fine.'},
+    {time:'10:00',ampm:'PM',type:'skin',label:'PM skincare',
+     bullets:['CeraVe Foaming Cleanser','Niacinamide serum (Saturday = niacinamide night)','CeraVe Moisturizing Cream'],note:null},
+    {time:'11:00',ampm:'PM',type:'sleep',label:'Lights out',bullets:['11 PM — keeping the rhythm'],note:null},
+  ],
+  sun:[
+    {time:'7:00',ampm:'AM',type:'rest',label:'Slow morning + lemon water',bullets:['No gym, no pressure','Wake around 7','Lemon water, slow AM skincare, breakfast when ready'],note:null},
+    {time:'8:00',ampm:'AM',type:'meal',label:'Breakfast',bullets:['Slowest breakfast of the week','Sit down and actually eat it — no phone, no rushing'],note:null},
+    {time:'10:00',ampm:'AM',type:'appointment',label:'Appointment — 10 AM to 1 PM',bullets:['10:00 AM – 1:00 PM','Already eaten and done skincare','Show up taken care of'],note:null},
+    {time:'1:00',ampm:'PM',type:'meal',label:'Lunch after appointment',bullets:['Something easy — quick stop or at home'],note:null},
+    {time:'1:30',ampm:'PM',type:'walk',label:'Post-appointment walk',
+     bullets:['20-30 min walk anywhere — neighborhood, park, parking lot','Easy comfortable pace, no pushing','This is your lowest effort highest impact habit'],
+     note:'A Sunday walk primes your insulin response for the ENTIRE week ahead. your condition research backs this — the effect genuinely carries into Monday through Friday.'},
+    {time:'2:00',ampm:'PM',type:'prep',label:'Meal prep — 90 minutes',
+     bullets:['Bake 6-8 chicken breasts at 400°F for 25 min (season in 3 batches)','Cook rice or roast sweet potatoes at same time','Hard boil 6-8 eggs (12 min boil, ice bath)','Make 5-6 chia pudding jars (3 tbsp chia + 1 cup oat milk, fridge overnight)','Portion Greek yogurt into 5 containers','Label and store everything in fridge'],
+     note:'This 90 minutes is the most important thing you do all week. Everything else is just reheating.'},
+    {time:'3:30',ampm:'PM',type:'rest',label:'Full rest — you earned it',bullets:['TV, nap, phone, nothing','Absolute zero obligation','You genuinely earned this'],note:null},
+    {time:'9:30',ampm:'PM',type:'skin',label:'PM skincare + pack gym bag',
+     bullets:['CeraVe Foaming Cleanser','Niacinamide serum (Sunday = niacinamide night)','CeraVe Moisturizing Cream on damp skin','Pack gym bag for Monday right now','Lay out tomorrow\'s clothes'],
+     note:'5 minutes Sunday night saves 15 minutes of panic Monday morning. Non-negotiable.'},
+    {time:'10:30',ampm:'PM',type:'sleep',label:'Lights out',bullets:['10:30 PM','Big week starts in 7.5 hours'],note:null},
+  ],
+};
+
+// Maintenance schedule differs only in stats/mode — same structure, swap dinner bullet for sweet potato back
+const MAINTENANCE_SCHEDULE = JSON.parse(JSON.stringify(BLITZ_SCHEDULE));
+// Update dinner notes for maintenance
+['mon','tue','thu','fri'].forEach(d => {
+  const dinner = MAINTENANCE_SCHEDULE[d].find(i => i.label === 'Dinner' || i.label.includes('Dinner'));
+  if (dinner) {
+    dinner.bullets = dinner.bullets.map(b => b.replace('Skip sweet potato during blitz', 'Add ½ cup brown rice or sweet potato now').replace('Skip sweet potato (blitz)', 'Add sweet potato back'));
+    if (dinner.note) dinner.note = dinner.note.replace('blitz','maintenance');
+  }
+});
+
+const CHECKLIST = [
+  {key:'water',label:'100 oz water',sub:'lemon water first thing'},
+  {key:'protein',label:'130g protein',sub:'track every meal'},
+  {key:'gym',label:'gym / walk / rest',sub:'something intentional every day'},
+  {key:'skin_am',label:'AM skincare',sub:'cleanser + niacinamide + spf'},
+  {key:'skin_pm',label:'PM skincare',sub:'cleanse + serum + moisturizer'},
+  {key:'sleep',label:'in bed by 10:30 pm',sub:'6 am comes fast'},
+  {key:'sodium',label:'no added sodium',sub:'blitz: zero. maintenance: minimal'},
+  {key:'ginger',label:'ginger tea after dinner',sub:'anti-bloat every night'},
+];
+
+// STATE
+let currentDay = 'mon';
+let currentBlockIdx = null;
+let streaks = {gym:0,water:0,protein:0,skin:0};
+let todayChecks = {};
+let blockDone = {};
+let weightLog = [];
+let isBlitz = true;
+
+function getSchedule() {
+  return isBlitz ? BLITZ_SCHEDULE : MAINTENANCE_SCHEDULE;
+}
+
+function checkMode() {
+  const now = new Date();
+  const bday = new Date(2026, 5, 16);
+  isBlitz = now < bday;
+  const pill = document.getElementById('modePill');
+  const banner = document.getElementById('modeBanner');
+  const kcalEl = document.getElementById('s-kcal');
+  const bedEl = document.getElementById('s-bed');
+  if (isBlitz) {
+    pill.className = 'blitz-pill blitz'; pill.textContent = '✦ BLITZ';
+    banner.className = 'mode-banner blitz'; banner.textContent = 'BLITZ MODE — AUTO SWITCHES ON YOUR BIRTHDAY ✦';
+    kcalEl.textContent = '1,300';
+    bedEl.textContent = '10pm';
+    document.getElementById('modeNoteTitle').textContent = '✦ BLITZ: 1,300 KCAL';
+    document.getElementById('modeNoteBody').textContent = 'no added sodium · no creamer · no alcohol · switches automatically your birthday';
+  } else {
+    pill.className = 'blitz-pill maintenance'; pill.textContent = '✦ MAINTENANCE';
+    banner.className = 'mode-banner maintenance'; banner.textContent = '✦ MAINTENANCE MODE — BIRTHDAY HAS PASSED. YOU DID IT. ✦';
+    kcalEl.textContent = '1,550';
+    bedEl.textContent = '10:30pm';
+    document.getElementById('modeNoteTitle').textContent = '✦ MAINTENANCE: 1,550 KCAL';
+    document.getElementById('modeNoteBody').textContent = 'creamer is back · saturday flex meal stays · same meals just more food · keep the habits';
+  }
+}
+
+function init() {
+  loadData();
+  checkMode();
+  const d = new Date();
+  const di = d.getDay();
+  const todayKey = DAYS[di];
+  document.getElementById('appDate').textContent = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toLowerCase();
+  document.getElementById('dateMain').textContent = d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  // Check if 1st of month
+  if (d.getDate() === 1) {
+    document.getElementById('checkinAlert').style.display = 'block';
+  }
+  buildDayPills(todayKey);
+  selectDay(todayKey);
+  renderChecklist();
+  renderStreaks();
+  renderWeightHistory();
+  initGlitter();
+}
+
+function buildDayPills(todayKey) {
+  const wrap = document.getElementById('dayPills');
+  wrap.innerHTML = '';
+  ['mon','tue','wed','thu','fri','sat','sun'].forEach(d => {
+    const b = document.createElement('button');
+    let cls = 'day-pill';
+    if (REST.includes(d)) cls += ' rest';
+    if (d === currentDay) cls += ' active';
+    if (d === todayKey) cls += ' today-dot';
+    b.className = cls;
+    b.textContent = d;
+    b.onclick = () => selectDay(d);
+    wrap.appendChild(b);
+  });
+}
+
+function selectDay(day) {
+  currentDay = day;
+  const d = new Date();
+  const todayKey = DAYS[d.getDay()];
+  document.querySelectorAll('.day-pill').forEach(b => {
+    const dayName = b.textContent.trim();
+    b.classList.toggle('active', dayName === day);
+  });
+  document.getElementById('dayLabel').textContent = DAY_NAMES[day] || day;
+  renderTimeline();
+}
+
+function renderTimeline() {
+  const wrap = document.getElementById('timeline');
+  wrap.innerHTML = '';
+  const items = getSchedule()[currentDay] || [];
+  const todayKey = new Date().toDateString() + '_' + currentDay;
+  if (!blockDone[todayKey]) blockDone[todayKey] = {};
+  items.forEach((item, idx) => {
+    const ts = TYPE_STYLE[item.type] || {dot:'#CBD5E1',label:item.type};
+    const blockState = blockDone[todayKey][idx] || {};
+    const done = blockState['_all'] === true || blockState === true;
+    const row = document.createElement('div');
+    row.className = 't-row';
+    row.innerHTML = `
+      <div class="t-left">
+        <div class="t-time">${item.time}</div>
+        <div class="t-ampm">${item.ampm}</div>
+        <div class="t-dot" style="background:${ts.dot}"></div>
+        <div class="t-line"></div>
+      </div>
+      <div class="t-content${done?' done-block':''}" onclick="openModal(${idx})" style="border-color:${done?'#6EE7B7':''};background:${done?'#F0FDF4':''}">
+        <div class="t-label">${item.label}</div>
+        <div class="t-type-tag">${ts.label||item.type}</div>
+      </div>`;
+    wrap.appendChild(row);
+  });
+}
+
+function openModal(idx) {
+  const item = getSchedule()[currentDay][idx];
+  const ts = TYPE_STYLE[item.type] || {tagBg:'#F1F5F9',tagC:'#475569',label:item.type};
+  const todayKey = new Date().toDateString() + '_' + currentDay;
+  if (!blockDone[todayKey]) blockDone[todayKey] = {};
+  if (!blockDone[todayKey][idx]) blockDone[todayKey][idx] = {};
+  currentBlockIdx = idx;
+  const tagEl = document.getElementById('mTag');
+  tagEl.textContent = ts.label || item.type;
+  tagEl.style.background = ts.tagBg; tagEl.style.color = ts.tagC;
+  document.getElementById('mTitle').textContent = item.label;
+  document.getElementById('mTime').textContent = currentDay + ' · ' + item.time + ' ' + item.ampm;
+  renderModalChecklist(idx, item);
+  const noteEl = document.getElementById('mNote');
+  if (item.note) { noteEl.style.display='block'; noteEl.textContent = item.note; }
+  else noteEl.style.display = 'none';
+  document.getElementById('mMarkBtn').style.display = 'none';
+  document.getElementById('modal').classList.add('open');
+}
+
+function renderModalChecklist(idx, item) {
+  const todayKey = new Date().toDateString() + '_' + currentDay;
+  if (!blockDone[todayKey]) blockDone[todayKey] = {};
+  if (!blockDone[todayKey][idx]) blockDone[todayKey][idx] = {};
+  const itemState = blockDone[todayKey][idx];
+  const cl = document.getElementById('mChecklist');
+  cl.innerHTML = '';
+  item.bullets.forEach(function(b, i) {
+    const done = !!itemState[i];
+    const row = document.createElement('div');
+    row.className = 'modal-check-item' + (done ? ' item-done' : '');
+    row.style.cursor = 'pointer';
+    row.style.opacity = done ? '0.6' : '1';
+    const num = document.createElement('div');
+    num.className = 'modal-check-num';
+    num.style.background = done ? 'var(--mint)' : 'var(--pink)';
+    num.innerHTML = done ? '✓' : (i+1);
+    const text = document.createElement('div');
+    text.className = 'modal-check-text';
+    text.style.textDecoration = done ? 'line-through' : 'none';
+    text.textContent = b;
+    row.appendChild(num);
+    row.appendChild(text);
+    row.addEventListener('click', function() { toggleModalItem(idx, i, item); });
+    cl.appendChild(row);
+  });
+  // Show all-done status
+  const allDone = item.bullets.every(function(_, i) { return !!itemState[i]; });
+  const markBtn = document.getElementById('mMarkBtn');
+  if (allDone) {
+    markBtn.style.display = 'block';
+    markBtn.textContent = '✦ all done! close';
+    markBtn.className = 'modal-mark-btn';
+    markBtn.onclick = function() { closeModal(); };
+  } else {
+    markBtn.style.display = 'none';
+  }
+}
+
+function toggleModalItem(blockIdx, itemIdx, item) {
+  const todayKey = new Date().toDateString() + '_' + currentDay;
+  if (!blockDone[todayKey]) blockDone[todayKey] = {};
+  if (!blockDone[todayKey][blockIdx]) blockDone[todayKey][blockIdx] = {};
+  blockDone[todayKey][blockIdx][itemIdx] = !blockDone[todayKey][blockIdx][itemIdx];
+  renderModalChecklist(blockIdx, item);
+  // Update timeline block appearance
+  const allDone = item.bullets.every(function(_, i) { return !!blockDone[todayKey][blockIdx][i]; });
+  if (allDone) {
+    // mark whole block as done on timeline
+    blockDone[todayKey][blockIdx]['_all'] = true;
+  } else {
+    blockDone[todayKey][blockIdx]['_all'] = false;
+  }
+  saveData();
+  renderTimeline();
+}
+
+function markBlockDone() {
+  closeModal();
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+
+function openMealModal(mealKey) {
+  const meal = MEAL_DETAILS[mealKey];
+  if (!meal) return;
+  const tagEl = document.getElementById('mTag');
+  tagEl.textContent = 'meal details'; tagEl.style.background='#FEF3C7'; tagEl.style.color='#92400E';
+  document.getElementById('mTitle').textContent = meal.title;
+  document.getElementById('mTime').textContent = 'tap the Food tab for all meals';
+  const cl = document.getElementById('mChecklist');
+  cl.innerHTML = meal.bullets.map((b,i) =>
+    `<div class="modal-check-item"><div class="modal-check-num">${i+1}</div><div class="modal-check-text">${b}</div></div>`
+  ).join('');
+  const noteEl = document.getElementById('mNote');
+  if (meal.note) { noteEl.style.display='block'; noteEl.textContent = meal.note; }
+  else noteEl.style.display='none';
+  document.getElementById('mMarkBtn').style.display='none';
+  document.getElementById('modal').classList.add('open');
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'today') document.getElementById('mMarkBtn').style.display='';
+  window.scrollTo(0,0);
+}
+
+// WEIGHT LOG
+function openWeightModal() {
+  renderWeightHistory();
+  document.getElementById('weightModal').classList.add('open');
+}
+function closeWeightModal() { document.getElementById('weightModal').classList.remove('open'); }
+document.getElementById('weightModal').addEventListener('click', function(e){ if(e.target===this) closeWeightModal(); });
+
+function saveWeight() {
+  const val = parseFloat(document.getElementById('weightInput').value);
+  if (isNaN(val) || val < 50 || val > 500) return;
+  const entry = { date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}), weight: val, ts: Date.now() };
+  weightLog.unshift(entry);
+  if (weightLog.length > 24) weightLog = weightLog.slice(0, 24);
+  document.getElementById('weightInput').value = '';
+  renderWeightHistory();
+  updateLastWeightDisplay();
+  saveData();
+}
+
+function renderWeightHistory() {
+  const wrap = document.getElementById('weightHistory');
+  if (!weightLog.length) { wrap.innerHTML = '<div style="font-size:12px;color:var(--mid);font-weight:600;padding:8px 0">no entries yet — log your starting weight!</div>'; return; }
+  wrap.innerHTML = '<div style="font-family:monospace;font-size:10px;color:var(--mid);margin-bottom:8px;font-weight:700">WEIGHT HISTORY</div>' +
+    weightLog.map((e, i) => {
+      const prev = weightLog[i+1];
+      let diffHtml = '';
+      if (prev) {
+        const diff = (e.weight - prev.weight).toFixed(1);
+        const cls = diff <= 0 ? 'down' : 'up';
+        const sign = diff <= 0 ? '' : '+';
+        diffHtml = '<span class="weight-entry-diff ' + cls + '">' + sign + diff + '</span>';
+      }
+      return '<div class="weight-entry"><span class="weight-entry-date">' + e.date + '</span><span class="weight-entry-val">' + e.weight + ' lbs</span>' + diffHtml + '</div>';
+    }).join('');
+}
+
+function updateLastWeightDisplay() {
+  if (weightLog.length) {
+    const last = weightLog[0];
+    document.getElementById('lastWeightDisplay').textContent = 'last entry: ' + last.weight + ' lbs on ' + last.date + '. tap to log a new entry. reminder on 1st of every month.';
+  }
+}
+
+function renderChecklist() {
+  const card = document.getElementById('checklistCard');
+  card.innerHTML = '';
+  const todayKey = new Date().toDateString();
+  if (!todayChecks[todayKey]) todayChecks[todayKey] = {};
+  CHECKLIST.forEach(function(item) {
+    const done = !!todayChecks[todayKey][item.key];
+    const row = document.createElement('div');
+    row.className = 'check-row';
+    const label = document.createElement('div');
+    label.innerHTML = '<div class="check-label">' + item.label + '</div><div class="check-sub">' + item.sub + '</div>';
+    const btn = document.createElement('button');
+    btn.className = 'check-btn' + (done ? ' done' : '');
+    btn.innerHTML = '✓';
+    btn.dataset.key = item.key;
+    btn.addEventListener('click', function() { toggleCheck(item.key, btn); });
+    row.appendChild(label);
+    row.appendChild(btn);
+    card.appendChild(row);
+  });
+}
+
+function toggleCheck(key, btn) {
+  const todayKey = new Date().toDateString();
+  if (!todayChecks[todayKey]) todayChecks[todayKey] = {};
+  todayChecks[todayKey][key] = !todayChecks[todayKey][key];
+  btn.classList.toggle('done', todayChecks[todayKey][key]);
+  updateStreaks(); saveData();
+}
+
+function updateStreaks() {
+  const c = todayChecks[new Date().toDateString()] || {};
+  if (c.gym) streaks.gym = Math.max(streaks.gym, 1);
+  if (c.water) streaks.water = Math.max(streaks.water, 1);
+  if (c.protein) streaks.protein = Math.max(streaks.protein, 1);
+  if (c.skin_am && c.skin_pm) streaks.skin = Math.max(streaks.skin, 1);
+  renderStreaks(); saveData();
+}
+
+function renderStreaks() {
+  ['gym','water','protein','skin'].forEach(k => {
+    const el = document.getElementById('s-' + k);
+    const bar = document.getElementById('sb-' + k);
+    if (el) el.textContent = streaks[k];
+    if (bar) bar.style.width = Math.min(Math.round(streaks[k] / 30 * 100), 100) + '%';
+  });
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('sp_streaks', JSON.stringify(streaks));
+    localStorage.setItem('sp_checks', JSON.stringify(todayChecks));
+    localStorage.setItem('sp_blocks', JSON.stringify(blockDone));
+    localStorage.setItem('sp_weight', JSON.stringify(weightLog));
+  } catch(e) {}
+}
+
+function loadData() {
+  try {
+    const s = localStorage.getItem('sp_streaks');
+    const c = localStorage.getItem('sp_checks');
+    const b = localStorage.getItem('sp_blocks');
+    const w = localStorage.getItem('sp_weight');
+    if (s) streaks = JSON.parse(s);
+    if (c) todayChecks = JSON.parse(c);
+    if (b) blockDone = JSON.parse(b);
+    if (w) weightLog = JSON.parse(w);
+  } catch(e) {}
+}
+
+function initGlitter() {
+  const canvas = document.getElementById('glitter');
+  const ctx = canvas.getContext('2d');
+  const W = 390, H = 100;
+  const colors = ['#FF6EB4','#6AB4FF','#C084FC','#FFD700','#FF8C94','#A8EDEA'];
+  const particles = Array.from({length:50}, () => ({
+    x: Math.random()*W, y: Math.random()*H,
+    r: Math.random()*2.2+0.5,
+    c: colors[Math.floor(Math.random()*colors.length)],
+    s: Math.random()*0.4+0.1,
+    op: Math.random()*Math.PI*2
+  }));
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p => {
+      p.op += p.s * 0.05;
+      const alpha = Math.abs(Math.sin(p.op)) * 0.85;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.c; ctx.globalAlpha = alpha; ctx.fill();
+      ctx.globalAlpha = 1;
+      p.y -= 0.12;
+      if (p.y < -4) { p.y = H+4; p.x = Math.random()*W; }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+init();
+</script>
+</body>
+</html>
